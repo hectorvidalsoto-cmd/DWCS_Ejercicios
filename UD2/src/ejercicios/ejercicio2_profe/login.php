@@ -9,17 +9,17 @@ if (isset($_SESSION['nic'])) {
     header("Location:restringido.php");
     exit;
 }
-$nic = $_COOKIE['remember_nic']??'';
+$nic = $_COOKIE['remember_nic'] ?? '';
 //Compruebo login
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $errores = [];
     $nic = $_POST['nic'] ?? '';
     $nic = trim($nic);
     $pass = $_POST['pass'] ?? '';
-    
-    $recuerdame = $_POST['recuerdame']??false;
-    if(!$recuerdame){
-        setcookie("remember_nic",$nic, 1000);
+
+    $recuerdame = $_POST['recuerdame'] ?? false;
+    if (!$recuerdame) {
+        setcookie("remember_nic", $nic, 1000);
         unset($_COOKIE['remember_nic']);
     }
 
@@ -37,9 +37,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (count($errores) == 0) {
         if (comprobar_usuario($nic, $pass)) {
             $_SESSION['nic'] = $nic;
-            if($recuerdame){
-                setcookie("remember_nic",$nic, time()+2592000);
+            if ($recuerdame) {
+                setcookie("remember_nic", $nic, time() + 2592000);
             }
+            //Recuperar nombre de la cookie de sesión
+            //Recuperar los datos actuales de la cookie de sesión
+            //Establecer la cookie de sesión (setcookie) con todos los valores que tenía cambiando httponly a true
+            $params = session_get_cookie_params();
+            setcookie(
+                name: session_name(),
+                value: session_id(),
+                expires_or_options: time() + 600,
+                path: $params['path'],
+                domain: $params['domain'],
+                secure: true,
+                httponly: true
+            );
+            //setcookie('PHPSESSID',);
             header("Location:restringido.php");
             exit;
         } else {
@@ -61,19 +75,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <fieldset>
         <form action="" method="post">
             <label for="nic">Nombre de usuario (nic)</label><br>
-            <input type="text" name="nic" value = "<?= $nic ?>"><br>
+            <input type="text" name="nic" value="<?= $nic ?>"><br>
             <label for="pass">Contraseña</label><br>
             <input type="password" name="pass"><br>
             <label for="recuerdame">Recuerdame</label>
-            <input type="checkbox" name="recuerdame" <?= isset($_COOKIE['remember_nic'])?'checked':'' ?>> <br>
+            <input type="checkbox" name="recuerdame" <?= isset($_COOKIE['remember_nic']) ? 'checked' : '' ?>> <br>
             <button type="submit">Acceder</button>
         </form>
     </fieldset>
     <?php
-    if(isset($errores) && count($errores)>0){
+    if (isset($errores) && count($errores) > 0) {
         echo "<div style='color:red;'><ul>";
-        foreach($errores as $error){
-            echo "<li>".$error."</li>";
+        foreach ($errores as $error) {
+            echo "<li>" . $error . "</li>";
         }
         echo "</ul></div>";
     }
